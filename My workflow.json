@@ -1,0 +1,204 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "2c5951e8-2610-4eab-b77c-91098775e88b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.github.com/search/repositories?q=topic:javascript&sort=stars&order=desc&per_page=10",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        192,
+        0
+      ],
+      "id": "568d1c14-da87-42cd-84c7-1b2f5593eec3",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.first().json.items;\nconst top5 = items.slice(0, 5);\n\nreturn top5.map(repo => ({\n  json: {\n    name: repo.full_name,\n    stars: repo.stargazers_count,\n    description: repo.description,\n    url: repo.html_url,\n    language: repo.language\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        400,
+        0
+      ],
+      "id": "20822726-1b4d-4372-9414-ee1a4767949f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "55b8ba13-efc7-44d1-83f1-cac634686396",
+              "leftValue": "",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "adc2b4be-9de2-4e7a-b3da-75d6c865718e",
+              "leftValue": "={{$json.stars}}",
+              "rightValue": "1000",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        608,
+        0
+      ],
+      "id": "7cbcc235-a88f-4bc9-b4a3-d9bb8faea6b9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "fromEmail": "anshurawat269@gmail.com",
+        "toEmail": "anshurawat269@gmail.com",
+        "subject": "GitHub Daily Digest",
+        "html": "=Top JavaScript Repos Today!\n\nRepo: {{$json.name}}\nStars: {{$json.stars}}\nURL: {{$json.url}}\nDescription: {{$json.description}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "ff4d45b0-1b44-45f6-a6c5-9c704e3c61a9",
+      "name": "Send an Email",
+      "webhookId": "bba7721d-3ae6-48f8-bd4b-071871252b70",
+      "credentials": {
+        "smtp": {
+          "id": "J0zh4OSUOPoBTqEk",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        816,
+        96
+      ],
+      "id": "ce08c232-4bc8-4a51-ab0e-b0ac87cce6b9",
+      "name": "No Operation, do nothing"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "968b222d-4a6b-41d7-a4d6-51257cbb5148",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a9f691c982bc4b867f375672476e2d36d2ae9c1297eaa998630fffdc5f47e633"
+  },
+  "nodeGroups": [],
+  "id": "Rvkg852PtMHj5aHU",
+  "tags": []
+}
